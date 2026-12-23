@@ -55,7 +55,7 @@ class Connect(metaclass=singleton.Singleton):
     def __init__(
         self,
         url: str = "localhost",
-        protocol: str = "7687",
+        protocol: str = "neo4j",
         database: str = "neo4j",
         user: Optional[str] = None,
         port: Optional[str] = None,
