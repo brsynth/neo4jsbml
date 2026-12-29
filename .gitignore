@@ -15,5 +15,6 @@ debug
 papier
 cmd.sh
 work
+scripts/neo4j.py
 # Docs
 docs/_build
