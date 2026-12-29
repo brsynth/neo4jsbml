@@ -244,12 +244,12 @@ def _cmd_stats(args):
     # Statistics
     logging.info("Get number of entities")
     data = {}
-    query = "CALL db.labels() YIELD label CALL apoc.cypher.run('MATCH (:`'+label+'`) RETURN count(*) as count',{}) YIELD value RETURN label, value.count"
+    query = "CALL db.labels() YIELD label CALL apoc.cypher.run('MATCH (n) WHERE $name IN labels(n) RETURN count(*) as count', {name: label}) YIELD value RETURN label, value.count"
     res = con.query(value=query, expect_data=True)
     data["nodes"] = res
 
     logging.info("Get number of relationships")
-    query = "CALL db.relationshipTypes() YIELD relationshipType as type CALL apoc.cypher.run('MATCH ()-[:`'+type+'`]->() RETURN count(*) as count',{}) YIELD value RETURN type, value.count"
+    query = "CALL db.relationshipTypes() YIELD relationshipType as type CALL apoc.cypher.run('MATCH ()-[r]->() WHERE type(r) = $name RETURN count(*) as count', {name: type}) YIELD value RETURN type, value.count"
     res = con.query(value=query, expect_data=True)
     data["relationships"] = res
 

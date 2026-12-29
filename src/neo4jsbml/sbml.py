@@ -304,7 +304,7 @@ class SbmlFromNeo4j(Sbml):
         ------
         None
         """
-        cur_obj = eval("parent_obj.create%s()" % (label,))
+        cur_obj = getattr(parent_obj, "create%s" % (label,))()
         # Add properties attached to the node
         self.add_node_properties(
             current=cur_obj,
@@ -359,14 +359,8 @@ class SbmlFromNeo4j(Sbml):
                         # Check if property is empty
                         if nvalue is not None:
                             if key.lower() == "math":
-                                ast_value = libsbml.parseL3Formula(
-                                    nvalue
-                                )  # Throw F841 error, local variable is assigned to but never used
-                                eval("current.%s(ast_value)" % (methods[0],))
-                            elif value == nvalue:
-                                eval('current.%s("%s")' % (methods[0], value))
-                            else:
-                                eval("current.%s(%s)" % (methods[0], nvalue))
+                                nvalue = libsbml.parseL3Formula(nvalue)
+                            getattr(current, methods[0])(nvalue)
                         break
 
     def add_neighbor_properties(
@@ -414,7 +408,7 @@ class SbmlFromNeo4j(Sbml):
                 neighbor_id = Sbml.cast_properties(value=neighbor_id)
                 # Add property
                 if neighbor_id is not None:
-                    eval('current.%s("%s")' % (methods[0], neighbor_id))
+                    getattr(current, methods[0])(str(neighbor_id))
                     break
 
     def annotate(self, modelisation: arrows.Arrows) -> None:
@@ -600,7 +594,7 @@ class SbmlToNeo4j(Sbml):
                         if prop.lower() == "id":
                             prop = "id"
                         # Check if value need to be formatted: str, math, ... (?)
-                        value = eval("element.%s()" % (methods[0],))
+                        value = getattr(element, methods[0])()
                         if type(value) == libsbml.XMLNode:
                             try:
                                 value = value.toXMLString()
@@ -693,14 +687,14 @@ class SbmlToNeo4j(Sbml):
                 is_found = False
                 # Try without argument
                 try:
-                    target_id = eval("from_obj.%s()" % (methods[0],))
+                    target_id = getattr(from_obj, methods[0])()
                     is_found = True
                 except Exception:
                     pass
                 # Try str argument
                 if is_found is False:
                     try:
-                        target_obj = eval('from_obj.%s("%s")' % (methods[0], to_id))
+                        target_obj = getattr(from_obj, methods[0])(to_id)
                         target_id = self.create_id(value=target_obj)
                         is_found = True
                     except Exception:
@@ -708,7 +702,7 @@ class SbmlToNeo4j(Sbml):
                 # Try int argument
                 if is_found is False:
                     try:
-                        target_obj = eval("from_obj.%s(%s)" % (methods[0], to_id))
+                        target_obj = getattr(from_obj, methods[0])(int(to_id))
                         target_id = self.create_id(value=target_obj)
                         is_found = True
                     except Exception:
@@ -754,7 +748,7 @@ class SbmlToNeo4j(Sbml):
                 methods = Sbml.find_method(obj=from_obj, label=label, exact=False)
                 if len(methods) > 0:
                     try:
-                        to_id = eval("from_obj.%s()" % (methods[0],))
+                        to_id = getattr(from_obj, methods[0])()
                     except Exception:
                         pass
                 if to_id != "":
@@ -827,7 +821,7 @@ class SbmlToNeo4j(Sbml):
                     break
             if len(methods) == 0:
                 continue
-            list_of_els = eval("from_obj.%s()" % (methods[0],))
+            list_of_els = getattr(from_obj, methods[0])()
             for from_el in list_of_els:
                 from_el_name = from_el.getElementName()
                 from_el_id = self.create_id(value=from_el)
@@ -835,7 +829,7 @@ class SbmlToNeo4j(Sbml):
                     "reference"
                 ):
                     for attribute in Sbml.iterate_over_attribute(obj=from_el):
-                        to_id = eval("from_el.%s" % (attribute,))
+                        to_id = getattr(from_el, attribute)
                         if self.validate_id(value=to_id):
                             dbb_rel = srelationship.SRelationship(
                                 id="",
@@ -912,7 +906,7 @@ class SbmlToNeo4j(Sbml):
 
                 if len(methods) == 1:
                     try:
-                        to_id = eval("element.%s()" % (methods[0],))
+                        to_id = getattr(element, methods[0])()
                     except Exception:
                         pass
                 if (
