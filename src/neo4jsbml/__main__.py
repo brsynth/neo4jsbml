@@ -37,7 +37,7 @@ def _cmd_sbml_to_neo4j(args):
             AP.exit(1)
         logging.warning("Configuration file is provided, ignore indiviual arguments")
         con = connect.Connect.from_config(path=args.input_config_ini)
-    elif args.input_auradb_file:
+    elif args.input_auradb_txt:
         if not os.path.isfile(args.input_auradb_txt):
             logging.error("File provided does not exist: %s" % (args.input_auradb_txt,))
             AP.exit(1)
@@ -129,7 +129,7 @@ def _cmd_sbml_from_neo4j(args):
             AP.exit(1)
         logging.warning("Configuration file is provided, ignore indiviual arguments")
         con = connect.Connect.from_config(path=args.input_config_ini)
-    elif args.input_auradb_file:
+    elif args.input_auradb_txt:
         if not os.path.isfile(args.input_auradb_txt):
             logging.error("File provided does not exist: %s" % (args.input_auradb_txt,))
             AP.exit(1)
@@ -220,7 +220,7 @@ def _cmd_stats(args):
             AP.exit(1)
         logging.warning("Configuration file is provided, ignore indiviual arguments")
         con = connect.Connect.from_config(path=args.input_config_ini)
-    elif args.input_auradb_file:
+    elif args.input_auradb_txt:
         if not os.path.isfile(args.input_auradb_txt):
             logging.error("File provided does not exist: %s" % (args.input_auradb_txt,))
             AP.exit(1)
@@ -285,7 +285,7 @@ def _cmd_clean(args):
             AP.exit(1)
         logging.warning("Configuration file is provided, ignore indiviual arguments")
         con = connect.Connect.from_config(path=args.input_config_ini)
-    elif args.input_auradb_file:
+    elif args.input_auradb_txt:
         if not os.path.isfile(args.input_auradb_txt):
             logging.error("File provided does not exist: %s" % (args.input_auradb_txt,))
             AP.exit(1)

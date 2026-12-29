@@ -44,7 +44,7 @@ neo4jsbml sbml-to-neo4j \
     # Config file
     --input-config-file <file> \
     # AuraDB file
-    --input-auradb-file <file> \
+    --input-auradb-txt <file> \
 
     # Input
     --input-file-sbml <file> \
