@@ -347,18 +347,21 @@ class GraphMethod(object):
                     continue
                 # List method
                 cur_obj = graph.nodes[node_id]["obj"]
-                methods = eval("cur_obj.__dir__()")
+                methods = cur_obj.__dir__()
                 methods = [x for x in methods if x.startswith("create")]
                 for method in methods:
                     if not method.startswith("create"):
                         continue
-                    obj = eval("cur_obj." + method + "()")
+                    obj = getattr(cur_obj, method)()
                     if obj:
                         label = method.replace("create", "")
                         count += 1
-                        graph.add_node(count, labels=label, level=level + 1, obj=obj)
+                        # A later call can replace this object in its parent, libsbml
+                        # then frees it (e.g. Reaction.createKineticLaw): keep a copy.
+                        graph.add_node(
+                            count, labels=label, level=level + 1, obj=obj.clone()
+                        )
                         graph.add_edge(node_id, count)
-                del cur_obj  # rm warning var unused
             if len(node_ids) == len(graph.nodes):
                 return graph
             return _add_leaf(graph=graph, count=count, level=level + 1)
