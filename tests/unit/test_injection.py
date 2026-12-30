@@ -1,4 +1,5 @@
 """Values coming from a SBML file, Arrows or Neo4j must never be interpreted."""
+
 from unittest import mock
 
 import libsbml

@@ -167,12 +167,12 @@ class GraphMethod(object):
                             ):
                                 self.graph.nodes[pair_gm[0]]["modelisation"] = True
                                 self.graph.nodes[pair_gm[1]]["modelisation"] = True
-                                self.graph.nodes[pair_gm[1]][
-                                    "properties"
-                                ] = arrows_graph.nodes[pair_arrow[1]]["properties"]
-                                self.graph.nodes[pair_gm[1]][
-                                    "labels_arrows"
-                                ] = label_arrows_n1[0]
+                                self.graph.nodes[pair_gm[1]]["properties"] = (
+                                    arrows_graph.nodes[pair_arrow[1]]["properties"]
+                                )
+                                self.graph.nodes[pair_gm[1]]["labels_arrows"] = (
+                                    label_arrows_n1[0]
+                                )
                                 self.graph.nodes[pair_gm[1]][
                                     "relationship"
                                 ] = relationship
@@ -187,12 +187,12 @@ class GraphMethod(object):
                             ):
                                 self.graph.nodes[pair_gm[1]]["modelisation"] = True
                                 self.graph.nodes[pair_gm[0]]["modelisation"] = True
-                                self.graph.nodes[pair_gm[0]][
-                                    "properties"
-                                ] = arrows_graph.nodes[pair_arrow[0]]["properties"]
-                                self.graph.nodes[pair_gm[0]][
-                                    "labels_arrows"
-                                ] = label_arrows_n[0]
+                                self.graph.nodes[pair_gm[0]]["properties"] = (
+                                    arrows_graph.nodes[pair_arrow[0]]["properties"]
+                                )
+                                self.graph.nodes[pair_gm[0]]["labels_arrows"] = (
+                                    label_arrows_n[0]
+                                )
                                 self.graph.nodes[pair_gm[0]][
                                     "relationship"
                                 ] = relationship

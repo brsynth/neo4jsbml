@@ -17,6 +17,7 @@ conda install -c conda-forge neo4jsbml
 Create a schema with [arrows](https://arrows.app) like:  
 ![schema](docs/_static/usage/PathwayModelisation-1.0.0.png "Schema SBML")  
 Rules:
+
 * Nodes are labelled based on SBML object name as defined in the [SBML specification](https://sbml.org)
 * Properties are labelled based on SBML object properties as defined the [SBML specification](https://sbml.org)
 
@@ -28,6 +29,7 @@ Export your schema at the JSON format.
 ### Step 3
 
 Import your data with `neo4jsbml` into Neo4j.  
+
 * Use either a configuration file `ini` or individual parameters
 * Password needs to be store in a file for safety security
 * If you have multiple model in the database, pass a `tag` to identify the model loaded into the database if you want to avoid collision
@@ -59,6 +61,7 @@ neo4jsbml sbml-to-neo4j \
 ### Neo4jsbml
 
 A config file is expected `.ini`
+
 ```ini
 [connection]
 protocol = neo4j
@@ -74,6 +77,7 @@ name = neo4j
 ### AuraDB
 
 A file provided by AuraDB
+
 ```bash
 # one comment
 NEO4J_URI=neo4j+s://test.neo4j.io
