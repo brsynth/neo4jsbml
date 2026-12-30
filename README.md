@@ -39,19 +39,19 @@ neo4jsbml sbml-to-neo4j \
     --input-url-str "localhost" \
     --input-user-str "neo4j" \
     --input-port-int <port> \
-    --input-password-file <file> \
+    --input-password-txt <file> \
     --input-database-str <str> \
     # Config file
-    --input-config-file <file> \
+    --input-config-ini <file> \
     # AuraDB file
     --input-auradb-txt <file> \
 
     # Input
-    --input-file-sbml <file> \
-    --input-modelisation-json <file> \
+    --input-model-sbml <file> \
+    --input-arrows-json <file> \
 
     # Parameter
-    --input-tag-str ""
+    --parameter-tag-property-str ""
 ```
 
 ## Config file

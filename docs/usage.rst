@@ -119,14 +119,16 @@ To import your data with ``neo4jsbml`` into Neo4j, you will need:
 
 .. code-block:: console
 
-    $ neo4jsbml sbml-to-neo4j
-        <database parameters>
-
+    $ neo4jsbml sbml-to-neo4j \
+        <database parameters> \
         --input-model-sbml <file> \
         --input-arrows-json <file>
 
 .. note::
     If you have multiple model in the database, pass a ``tag`` to identify the model loaded into the database if you want to avoid collision with the argument ``--parameter-tag-property-str``
+
+.. note::
+    Use the argument ``--parameter-dry-run`` to check the model and the schema without loading any data into the database.
 
 Plugins compatibility
 ~~~~~~~~~~~~~~~~~~~~~
@@ -158,22 +160,29 @@ Plugins compatibility
 | Spatial Processes                                       | No            |
 +---------------------------------------------------------+---------------+
 
-Export your data into Neo4j
+Export your data from Neo4j
 ---------------------------
 
 Command line
 ~~~~~~~~~~~~
-To export your data with ``neo4jsbml`` into Neo4j, you will need:
+To export your data with ``neo4jsbml`` from Neo4j, you will need:
 1. the database parameters
-1. the ``JSON`` file downloaded from `arrows <https://arrows.app>`_
+2. the ``JSON`` file downloaded from `arrows <https://arrows.app>`_
 
 .. code-block:: console
 
-    $ neo4jsbml sbml-from-neo4j
-        <database parameters>
-
+    $ neo4jsbml sbml-from-neo4j \
+        <database parameters> \
         --input-arrows-json <file> \
         --output-model-sbml <file>
+
+The SBML specification of the output is defined with:
+
+``--parameter-sbml-level-int``
+    Level of the SBML model (default: ``3``)
+
+``--parameter-sbml-version-int``
+    Version of the SBML model (default: ``2``)
 
 .. note::
     neo4jsbml tries to map your arrows schema to the structure of the SBML document. It's better to keep the SBML structure in Neo4j and in the Arrows schema, notably to keep a Model entity.
@@ -208,8 +217,33 @@ Plugins compatibility
 | Spatial Processes                                       | No            |
 +---------------------------------------------------------+---------------+
 
+Get statistics
+--------------
+
+Count the nodes by label and the relationships by type. The result is written into a ``JSON`` file.
+
+.. code-block:: console
+
+    $ neo4jsbml statistics \
+        <database parameters> \
+        --output-statistics-json <file>
+
+.. note::
+    This command requires the `APOC <https://neo4j.com/docs/apoc/current/>`_ plugin.
+
+Clean the database
+------------------
+
+.. warning::
+    This command deletes **all** the nodes and the relationships of the database, including those which were not imported by ``neo4jsbml``. It does not ask for confirmation.
+
+.. code-block:: console
+
+    $ neo4jsbml clean \
+        <database parameters>
+
 With python
-~~~~~~~~~~~
+-----------
 .. code-block:: python
 
     from neo4jsbml import arrows, connect, sbml
@@ -223,7 +257,7 @@ With python
         protocol="neo4j",
         url="localhost",
         port="7687",
-        user="neo4j"
+        user="neo4j",
         database="neo4j",
         password_path=path_password,
     )
@@ -231,7 +265,7 @@ With python
     # Load model - Define a tag here if needed
     tag = None
     path_model = ""
-    sbm = sbml.Sbml.from_sbml(path=path_model, tag=tag)
+    sbm = sbml.SbmlToNeo4j.from_sbml(path=path_model, tag=tag)
 
     # Load modelisation
     path_modelisation = ""
