@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.0.1](https://github.com/brsynth/neo4jsbml/tree/1.0.1) (2024-03-18)
+
+[Full Changelog](https://github.com/brsynth/neo4jsbml/compare/1.0.0...1.0.1)
+
+**Implemented enhancements:**
+
+- Process reverse [\#16](https://github.com/brsynth/neo4jsbml/issues/16)
+
+**Merged pull requests:**
+
+- chore\(deps\): bump mathieudutour/github-tag-action from 6.1 to 6.2 [\#27](https://github.com/brsynth/neo4jsbml/pull/27) ([dependabot[bot]](https://github.com/apps/dependabot))
+- chore\(deps\): bump softprops/action-gh-release from 1 to 2 [\#26](https://github.com/brsynth/neo4jsbml/pull/26) ([dependabot[bot]](https://github.com/apps/dependabot))
+
 ## [1.0.0](https://github.com/brsynth/neo4jsbml/tree/1.0.0) (2024-03-04)
 
 [Full Changelog](https://github.com/brsynth/neo4jsbml/compare/0.12.0...1.0.0)
