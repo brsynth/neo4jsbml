@@ -6,7 +6,7 @@ Compute Elementaray Flux Modes (EFMs) on the whole stoichiometry matrix, then re
 This parameter filter nodes based on the value of the `id` property.
 The schema needs to respect this following:
 ```sh
-(s1:Species)-[HAS_SUBSTRATE]-(r:Reaction)-[HAS_PRODUCT]-(s2:Species)
+(s1:Species)-[HAS_REACTANT]-(r:Reaction)-[HAS_PRODUCT]-(s2:Species)
 ```
 The property `stoichiometry` embedded by `Species` is used to set the stoichiometry of the reaction (default: `"1"`).
 The property `reversible` embedded by `Reaction` is also used (default: `false`)
@@ -16,6 +16,7 @@ The procedure adds a new property on the nodes `Species`, `Reaction` with the na
 Note: this plugin is used in a Desktop Neo4j instance.
 
 ### Install
+The plugin is built for Neo4j 5.26.
 Download JAR file from Release, then copy the JAR file into the `plugin` directory of a Neo4j instance.
 
 ### Run

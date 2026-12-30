@@ -46,12 +46,13 @@ public class EnumeratePathway {
     public Log log;
 
     @Procedure(name = "brsynth.enumeratePathway", mode = Mode.WRITE)
-    @Description("Enumerate pathway with efmtools (10.1093/bioinformatics/btn401). Compute Elementaray Flux Modes (EFMs) on the whole stoichiometry matrix, then retain Species containing \"includeNode\". This parameter filter nodes based on the value of the \"id\" property. The schema needs to respect this following (s1:Species)-[HAS_SUBSTRATE]-(r:Reaction)-[HAS_PRODUCT]-(s2:Species). The property \"stoichiometry\" embedded by \"Species\" is used to set the stoichiometry of the reaction. The property \"reversible\" embedded by \"Reaction\" is also used (default: false)")
+    @Description("Enumerate pathway with efmtools (10.1093/bioinformatics/btn401). Compute Elementaray Flux Modes (EFMs) on the whole stoichiometry matrix, then retain Species containing \"includeNode\". This parameter filter nodes based on the value of the \"id\" property. The schema needs to respect this following (s1:Species)-[HAS_REACTANT]-(r:Reaction)-[HAS_PRODUCT]-(s2:Species). The property \"stoichiometry\" embedded by \"Species\" is used to set the stoichiometry of the reaction. The property \"reversible\" embedded by \"Reaction\" is also used (default: false)")
     public Stream<ProgressInfoPathway> enumeratePathway(
             @Name("includeNodes") List<String> nodeStringInclude,
             @Name("labelPathwayPrefix") String propertyNamePathway) throws Exception {
 
-        ProgressReporterPathway reporter = new ProgressReporterPathway(null, null, ProgressInfoPathway.EMPTY);
+        ProgressReporterPathway reporter = new ProgressReporterPathway(null, null,
+                new ProgressInfoPathway(null, null, null));
 
         // Get nodes to include in the pathway
         List<Node> nodeToIncludes = new ArrayList<Node>();
