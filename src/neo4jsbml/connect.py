@@ -3,7 +3,7 @@ from typing import Any, Dict, List, Optional
 
 import neo4j
 
-from neo4jsbml import _version, singleton, snode, srelationship
+from neo4jsbml import _version, entity, singleton, snode, srelationship
 
 
 class Connect(metaclass=singleton.Singleton):
@@ -55,7 +55,7 @@ class Connect(metaclass=singleton.Singleton):
     def __init__(
         self,
         url: str = "localhost",
-        protocol: str = "7687",
+        protocol: str = "neo4j",
         database: str = "neo4j",
         user: Optional[str] = None,
         port: Optional[str] = None,
@@ -126,16 +126,18 @@ class Connect(metaclass=singleton.Singleton):
             with self.driver.session(default_access_mode=neo4j.WRITE_ACCESS) as session:
                 que = (
                     "MERGE (n:"
-                    + ":".join(node.labels)
+                    + ":".join(entity.Entity.quote_identifier(x) for x in node.labels)
                     + " "
                     + node.id_to_neo4j()
-                    + ") ON CREATE SET n += "
-                    + node.properties_to_neo4j()
-                    + " ON MATCH SET n += "
-                    + node.properties_to_neo4j()
-                    + " RETURN n;"
+                    + ") SET n += $properties RETURN n;"
                 )
-                res = session.run(que)
+                properties = node.properties_to_neo4j()
+                res = session.run(
+                    que,
+                    id=node.id,
+                    tag=properties.get("tag"),
+                    properties=properties,
+                )
                 res.single()
 
     def create_relationships(
@@ -152,20 +154,23 @@ class Connect(metaclass=singleton.Singleton):
             with self.driver.session(default_access_mode=neo4j.WRITE_ACCESS) as session:
                 que = (
                     "MATCH (a:"
-                    + rel.from_label
+                    + entity.Entity.quote_identifier(rel.from_label)
                     + " "
-                    + rel.id_to_neo4j(id='$rel["from_id"]')
+                    + rel.id_to_neo4j(id="$from_id")
                     + ") MATCH (b:"
-                    + rel.to_label
+                    + entity.Entity.quote_identifier(rel.to_label)
                     + " "
-                    + rel.id_to_neo4j(id='$rel["to_id"]')
+                    + rel.id_to_neo4j(id="$to_id")
                     + ") MERGE (a)-[r:"
-                    + rel.label
-                    + ']->(b) ON CREATE SET r += $rel["properties"] RETURN r'
+                    + entity.Entity.quote_identifier(rel.label)
+                    + "]->(b) ON CREATE SET r += $properties RETURN r"
                 )
                 res = session.run(
                     que,
-                    rel=rel.to_dict(),
+                    from_id=rel.from_id,
+                    to_id=rel.to_id,
+                    tag=rel.properties.get("tag"),
+                    properties=rel.properties,
                 )
                 res.single()
 
@@ -198,7 +203,9 @@ class Connect(metaclass=singleton.Singleton):
             database=self.database, default_access_mode=neo4j.READ_ACCESS
         ) as session:
             res = session.run(
-                "MATCH (n: " + label + ") RETURN n AS node, elementId(n) AS nodeId",
+                "MATCH (n:"
+                + entity.Entity.quote_identifier(label)
+                + ") RETURN n AS node, elementId(n) AS nodeId",
             )
             return res.data()
 

@@ -1,22 +1,32 @@
 name: Lint
 
-on: [push, pull_request]
+on: pull_request
 
 jobs:
 
   Lint:
     runs-on: ubuntu-latest
+    permissions:
+      # To push the fixes on the branch of the pull request
+      contents: write
+      # To write the status of each linter
+      statuses: write
+    env:
+      # The token is read-only for forks and Dependabot: only check them
+      FIX: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' }}
     steps:
       - name: 'Checkout'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ env.FIX == 'true' && github.head_ref || github.ref }}
           fetch-depth: 0
       - name: Lint Code Base
-        uses: github/super-linter@v5
+        uses: github/super-linter@v7
         env:
-          DEFAULT_BRANCH: ${{ github.ref }}
+          DEFAULT_BRANCH: ${{ github.base_ref }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FIX_MARKDOWN: ${{ env.FIX }}
+          FIX_PYTHON_BLACK: ${{ env.FIX }}
           VALIDATE_ALL_CODEBASE: false
           VALIDATE_JAVA: false
           VALIDATE_JAVASCRIPT_ES: false
@@ -25,6 +35,23 @@ jobs:
           VALIDATE_NATURAL_LANGUAGE: false
           VALIDATE_PYTHON_ISORT: false
           VALIDATE_PYTHON_PYLINT: false
+          VALIDATE_PYTHON_PYINK: false
           VALIDATE_XML: false
           VALIDATE_YAML: false
+          VALIDATE_YAML_PRETTIER: false
           FILTER_REGEX_EXCLUDE: ./docs/*
+      - name: 'Commit and push fixes'
+        # Push the fixes even if other linters found errors
+        if: ${{ !cancelled() && env.FIX == 'true' }}
+        run: |
+          # Super-linter runs as root
+          sudo chown -R "$(id -u):$(id -g)" .
+          git add --update -- '*.py' '*.md'
+          if git diff --cached --quiet; then
+            echo "Nothing to fix"
+            exit 0
+          fi
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "style: fix black and markdown"
+          git push

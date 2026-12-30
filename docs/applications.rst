@@ -19,14 +19,14 @@ Neo4jSbml
 
     $ neo4jsbml sbml-to-neo4j \
         --input-config-ini tests/dataset/database/localhost.ini \
-        --input-arrows-json tests/dataset/modelisation/PathwayModelisation-2.0.2.json \
+        --input-arrows-json tests/dataset/arrows/PathwayModelisation-2.0.2.json \
         --input-model-sbml tests/dataset/model/iML1515.xml.gz \
         --parameter-tag-property-str iML1515
     $ neo4jsbml sbml-to-neo4j \
-        --input-config-ini tests/datasets/database/localhost.ini \
-        --input-arrows-json tests/dataset/modelisation/PathwayModelisation-2.0.2.json \
+        --input-config-ini tests/dataset/database/localhost.ini \
+        --input-arrows-json tests/dataset/arrows/PathwayModelisation-2.0.2.json \
         --input-model-sbml tests/dataset/model/iAF1260.xml.gz \
-        --paramter-tag-property-str iAF1260
+        --parameter-tag-property-str iAF1260
 
 Query Cypher
 ^^^^^^^^^^^^
@@ -59,7 +59,7 @@ Neo4jSbml
 
     $ neo4jsbml sbml-to-neo4j \
         --input-config-ini tests/dataset/database/localhost.ini \
-        --input-arrows-json tests/dataset/modelisation/PathwayModelisation-2.0.2.json \
+        --input-arrows-json tests/dataset/arrows/PathwayModelisation-2.0.2.json \
         --input-model-sbml tests/dataset/model/e_coli_core.xml.gz
 
 Query Cypher
@@ -70,7 +70,7 @@ Flag the metabolite nodes implied in more than 10 reactions.
 .. code-block:: cypher
 
     MATCH (s:Species)
-    WITH s, size ([p=(s)-[:IS_SUBSTRATE]->() | p]) as sz order by sz desc
+    WITH s, size ([p=(s)-[:IS_REACTANT]->() | p]) as sz order by sz desc
     where sz >10
     SET s:Hub
 
@@ -78,7 +78,7 @@ Select the nodes to highlight them
 
 .. code-block:: cypher
 
-    MATCH path=(:Compartment)<-[:IN_COMPARTMENT]-(s1:Species {id: "M_pep_c"})<-[:HAS_PRODUCT|IS_SUBSTRATE*2]-(s2:Species)<-[:HAS_PRODUCT|IS_SUBSTRATE*2]-(s3:Species)-[:IN_COMPARTMENT]->(:Compartment)
+    MATCH path=(:Compartment)<-[:IN_COMPARTMENT]-(s1:Species {id: "M_pep_c"})<-[:HAS_PRODUCT|IS_REACTANT*2]-(s2:Species)<-[:HAS_PRODUCT|IS_REACTANT*2]-(s3:Species)-[:IN_COMPARTMENT]->(:Compartment)
     WHERE NOT "Hub" IN apoc.coll.flatten([n in nodes(path) | labels(n)])
         AND (s3)-[:IN_COMPARTMENT]->(:Compartment {id: "e"})
         AND NOT (s2)-[:IN_COMPARTMENT]->(:Compartment {id: "e"})
@@ -109,7 +109,7 @@ Neo4jSbml
 
     $ neo4jsbml sbml-to-neo4j \
         --input-config-ini tests/dataset/database/localhost.ini \
-        --input-arrows-json tests/dataset/modelisation/EnumeratePathway.json \
+        --input-arrows-json tests/dataset/arrows/EnumeratePathway.json \
         --input-model-sbml tests/dataset/model/e_coli_core.xml.gz
 
 Graph Refactoring
@@ -150,6 +150,7 @@ Remove dense nodes
     MATCH (s:Species) WHERE s.hub DETACH DELETE s
 
 Download the plugin Neo4jEfmtool :download:`(JAR file) <https://raw.githubusercontent.com/brsynth/neo4jsbml/main/neo4jefmtool/target/neo4jefmtool-0.1.0-SNAPSHOT.jar>` and move it to the plugin directory of your instance Neo4j.
+The plugin is built for Neo4j 5.26.
 Restart your database then call the procedure:
 
 .. code-block:: cypher

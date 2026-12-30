@@ -37,7 +37,7 @@ def _cmd_sbml_to_neo4j(args):
             AP.exit(1)
         logging.warning("Configuration file is provided, ignore indiviual arguments")
         con = connect.Connect.from_config(path=args.input_config_ini)
-    elif args.input_auradb_file:
+    elif args.input_auradb_txt:
         if not os.path.isfile(args.input_auradb_txt):
             logging.error("File provided does not exist: %s" % (args.input_auradb_txt,))
             AP.exit(1)
@@ -129,7 +129,7 @@ def _cmd_sbml_from_neo4j(args):
             AP.exit(1)
         logging.warning("Configuration file is provided, ignore indiviual arguments")
         con = connect.Connect.from_config(path=args.input_config_ini)
-    elif args.input_auradb_file:
+    elif args.input_auradb_txt:
         if not os.path.isfile(args.input_auradb_txt):
             logging.error("File provided does not exist: %s" % (args.input_auradb_txt,))
             AP.exit(1)
@@ -220,7 +220,7 @@ def _cmd_stats(args):
             AP.exit(1)
         logging.warning("Configuration file is provided, ignore indiviual arguments")
         con = connect.Connect.from_config(path=args.input_config_ini)
-    elif args.input_auradb_file:
+    elif args.input_auradb_txt:
         if not os.path.isfile(args.input_auradb_txt):
             logging.error("File provided does not exist: %s" % (args.input_auradb_txt,))
             AP.exit(1)
@@ -244,12 +244,12 @@ def _cmd_stats(args):
     # Statistics
     logging.info("Get number of entities")
     data = {}
-    query = "CALL db.labels() YIELD label CALL apoc.cypher.run('MATCH (:`'+label+'`) RETURN count(*) as count',{}) YIELD value RETURN label, value.count"
+    query = "CALL db.labels() YIELD label CALL apoc.cypher.run('MATCH (n) WHERE $name IN labels(n) RETURN count(*) as count', {name: label}) YIELD value RETURN label, value.count"
     res = con.query(value=query, expect_data=True)
     data["nodes"] = res
 
     logging.info("Get number of relationships")
-    query = "CALL db.relationshipTypes() YIELD relationshipType as type CALL apoc.cypher.run('MATCH ()-[:`'+type+'`]->() RETURN count(*) as count',{}) YIELD value RETURN type, value.count"
+    query = "CALL db.relationshipTypes() YIELD relationshipType as type CALL apoc.cypher.run('MATCH ()-[r]->() WHERE type(r) = $name RETURN count(*) as count', {name: type}) YIELD value RETURN type, value.count"
     res = con.query(value=query, expect_data=True)
     data["relationships"] = res
 
@@ -285,7 +285,7 @@ def _cmd_clean(args):
             AP.exit(1)
         logging.warning("Configuration file is provided, ignore indiviual arguments")
         con = connect.Connect.from_config(path=args.input_config_ini)
-    elif args.input_auradb_file:
+    elif args.input_auradb_txt:
         if not os.path.isfile(args.input_auradb_txt):
             logging.error("File provided does not exist: %s" % (args.input_auradb_txt,))
             AP.exit(1)

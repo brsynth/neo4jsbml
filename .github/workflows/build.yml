@@ -13,7 +13,7 @@ jobs:
      tag: ${{ steps.tag_label.outputs.tag }}
      changelog: ${{ steps.tag_raw.outputs.changelog }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
           fetch-depth: 0
@@ -36,7 +36,7 @@ jobs:
   Changelog:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
           fetch-depth: 0
@@ -60,13 +60,13 @@ jobs:
         with:
           args: -o CHANGELOG.data.rst CHANGELOG.md
       - name: 'Upload Artifact Changelog - md'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: changelog-md-artifact
           path: CHANGELOG.md
           retention-days: 1
       - name: 'Upload Artifact Changelog - rst'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: changelog-rst-artifact
           path: CHANGELOG.data.rst
@@ -79,7 +79,7 @@ jobs:
       version_path: ${{ steps.update_version.outputs.version_path }}
       version_dir: ${{ steps.update_version.outputs.version_dir }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: 'Update _version.py'
         id: update_version
         env:
@@ -94,7 +94,7 @@ jobs:
           RECIPE_PATH=$(find . -name meta.yaml | head -n 1)
           sed -i "2s/.*/{% set version = \"$TAG\" %}/" "$RECIPE_PATH"
       - name: 'Upload Artifact Version'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: version-artifact
           path: ${{ steps.update_version.outputs.version_path }}
@@ -105,21 +105,21 @@ jobs:
     steps:
       # Get Data
       - name: 'Checkout'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
           fetch-depth: 0
       - name: 'Download Artifact Version'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: version-artifact
           path: ${{ needs.Version.outputs.version_dir }}
       - name: 'Download Artifact Changelog - md'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: changelog-md-artifact
       - name: 'Download Artifact Changelog - rst'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: changelog-rst-artifact
           path: docs/
@@ -150,7 +150,7 @@ jobs:
     needs: [Commit, TagRaw]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
           fetch-depth: 0
@@ -175,7 +175,7 @@ jobs:
         shell: bash -l {0} # activate env conda
     steps:
       - name: 'Checkout'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: 'Deploying miniconda'
         uses: conda-incubator/setup-miniconda@v3
         with:
@@ -194,7 +194,7 @@ jobs:
           filename=$(find ${{ env.dirbuild }} | head -n 1)
           echo "asset=$filename" >> "$GITHUB_OUTPUT"
       - name: 'Upload Artifact Package'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: package-conda-artifact
           path: ${{ steps.identify_asset.outputs.asset }}
@@ -206,11 +206,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: 'Download Artifact Package - Pip'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: package-conda-artifact
       - name: 'Create Release'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ needs.TagRaw.outputs.tag }}
           body: ${{ needs.TagRaw.outputs.changelog }}

@@ -30,22 +30,46 @@ class Entity(metaclass=ABCMeta):
     clean_properties(self)
         Remove empty values
 
-    id_to_neo4j(self) -> str
-        Format id to query Neo4j
+    id_to_neo4j(self, id: str = "$id") -> str
+        Format the pattern identifying a node in a query
 
-    properties_to_neo4j() -> str
-        Format properties to insert in query
+    properties_to_neo4j() -> Dict[str, str]
+        Format properties to be passed as a query parameter
+
+    @classmethod
+    quote_identifier(name: str) -> str
+        Quote a label or a relationship type to insert in query
     """
 
     def __init__(self, id: str, properties: Dict[str, str], *args, **kwargs) -> None:
         self.id = id
         self.properties = properties
 
+    @classmethod
+    def quote_identifier(cls, name: str) -> str:
+        """Quote a label or a relationship type to insert in query.
+        Neo4j does not accept them as query parameters.
+
+        Parameters
+        ----------
+        name: str
+            a label or a relationship type
+
+        Return
+        ------
+        str
+        """
+        name = name.strip()
+        # Neo4j decodes unicode escape sequences (\\uXXXX) before parsing the query,
+        # a backslash could hide a backtick.
+        if name == "" or "\\" in name:
+            raise ValueError("Invalid label or relationship type: %r" % (name,))
+        return "`" + name.replace("`", "``") + "`"
+
     def clean_properties(self):
         """Remove empty values.
         Sanitize string:
             - remove return line
-            - append a backslash in front of double quotes
 
         Return
         ------
@@ -56,9 +80,7 @@ class Entity(metaclass=ABCMeta):
             if value is None or value == "":
                 keys.append(key)
             elif isinstance(value, str):
-                value = value.replace('"', '\\"')
-                value = value.replace("\n", "")
-                self.properties[key] = value
+                self.properties[key] = value.replace("\n", "")
         for key in keys:
             del self.properties[key]
 
@@ -99,39 +121,28 @@ class Entity(metaclass=ABCMeta):
         ):
             self.properties[label] = value
 
-    def id_to_neo4j(self, id: Optional[str] = None) -> str:
-        """Format ids to insert in query
+    def id_to_neo4j(self, id: str = "$id") -> str:
+        """Format the pattern identifying a node in a query.
+        Only query parameters are written, never the values.
 
         Parameters
         ----------
-        id: str (default: None
+        id: str (default: $id)
+            The name of the query parameter holding the id
+
         Return
         ------
         str
         """
-        data = "{id: "
-        if id is None:
-            data += '"' + self.id + '"'
-        else:
-            data += id
         if "tag" in self.properties.keys():
-            data += ', tag: "' + self.properties["tag"] + '"'
-        data += "}"
-        return data
+            return "{id: " + id + ", tag: $tag}"
+        return "{id: " + id + "}"
 
-    def properties_to_neo4j(self) -> str:
-        """Format properties to insert in query
+    def properties_to_neo4j(self) -> Dict[str, str]:
+        """Format properties to be passed as a query parameter
 
         Return
         ------
-        str
+        Dict[str, str]
         """
-        data = "{"
-        for k, v in self.properties.items():
-            data += k
-            data += ': "'
-            data += str(v)
-            data += '", '
-        data = data[:-2]
-        data += "}"
-        return data
+        return {key: str(value) for key, value in self.properties.items()}

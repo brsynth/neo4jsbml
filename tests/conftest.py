@@ -190,7 +190,7 @@ def neo4jsbml_clean(config: str) -> None:
     args = ["neo4jsbml", "clean"]
     args += ["--input-config-ini", config]
     ret = cmd.run(args)
-    if ret.returncode > 0:
+    if ret.returncode != 0:
         print(ret.stderr)
         print(ret.stdout)
         sys.exit(1)
@@ -203,7 +203,7 @@ def neo4jsbml_sbml_to_neo4j(config: str, arrows: str, model: str) -> None:
     args += ["--input-arrows-json", arrows]
     args += ["--input-model-sbml", model]
     ret = cmd.run(args)
-    if ret.returncode > 0:
+    if ret.returncode != 0:
         print(ret.stderr)
         print(ret.stdout)
         sys.exit(1)
@@ -215,7 +215,7 @@ def neo4jsbml_sbml_from_neo4j(config: str, arrows: str, model: str) -> None:
     args += ["--input-arrows-json", arrows]
     args += ["--output-model-sbml", model]
     ret = cmd.run(args)
-    if ret.returncode > 0:
+    if ret.returncode != 0:
         print(ret.stderr)
         print(ret.stdout)
         sys.exit(1)
@@ -226,17 +226,29 @@ def neo4jsbml_statistics(config: str, output: str) -> None:
     args += ["--input-config-ini", config]
     args += ["--output-statistics-json", output]
     ret = cmd.run(args)
-    if ret.returncode > 0:
+    if ret.returncode != 0:
         print(ret.stderr)
         print(ret.stdout)
         sys.exit(1)
 
 
-def ordered(obj):
+def normalize_json(obj):
+    """
+    Recursively sort lists within JSON objects to allow for unordered comparison.
+
+    Parameters:
+    obj (any): The JSON object to normalize.
+
+    Returns:
+    any: The normalized JSON object.
+    """
     if isinstance(obj, dict):
-        return sorted((k, ordered(v)) for k, v in obj.items())
-    if isinstance(obj, list):
-        return sorted(ordered(x) for x in obj)
+        return {k: normalize_json(v) for k, v in sorted(obj.items())}
+    elif isinstance(obj, list):
+        return sorted(
+            (normalize_json(x) for x in obj),
+            key=lambda x: json.dumps(x, sort_keys=True),
+        )
     else:
         return obj
 
@@ -248,12 +260,30 @@ def compare_json(result: str, expect: str) -> bool:
     data_expect = {}
     with open(expect) as fd:
         data_expect = json.load(fd)
-    return ordered(data_expect) == ordered(data_result)
+    return normalize_json(data_result) == normalize_json(data_expect)
+
+
+def _sort_listof(element: ElementTree.Element) -> None:
+    """Sort the children of the SBML "listOf" elements, in place.
+
+    Neo4j does not guarantee the order of the nodes returned. The order is kept
+    everywhere else because it is meaningful, in MathML for instance.
+    """
+    for child in element:
+        _sort_listof(child)
+    if element.tag.split("}")[-1].startswith("listOf"):
+        element[:] = sorted(
+            element,
+            key=lambda x: ElementTree.canonicalize(
+                ElementTree.tostring(x), strip_text=True
+            ),
+        )
 
 
 def _canonicalize_XML(xml: bytes):
     # From https://stackoverflow.com/questions/24492895/comparing-two-xml-files-in-python
     root = ElementTree.fromstring(xml)
+    _sort_listof(root)
     rootstr = ElementTree.tostring(root)
     return ElementTree.canonicalize(rootstr, strip_text=True)
 

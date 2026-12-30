@@ -3,31 +3,31 @@ name: Tests
 on:
   push:
     branches:
+      - github
       - main
   pull_request:
     branches:
       - main
   schedule:
-    - cron:  '0 0 * * 1'
+    - cron: "0 0 * * 1"
 
 jobs:
-
   Build:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ['3.8', '3.9', '3.10', '3.11', '3.12']
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
     defaults:
       run:
         shell: bash -el {0}
     steps:
-      - name: 'Checkout'
-        uses: actions/checkout@v4
+      - name: "Checkout"
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.ref }}
-      - name: 'Setup Neo4j with APOC'
+      - name: "Setup Neo4j with APOC"
         uses: mdanics/Setup-Neo4j@1.0.0
-      - name: 'Deploying miniconda'
+      - name: "Deploying miniconda"
         uses: conda-incubator/setup-miniconda@v3
         with:
           miniconda-version: "latest"
@@ -35,10 +35,10 @@ jobs:
           python-version: ${{ matrix.python-version }}
           channel-priority: true
           auto-update-conda: true
-      - name: 'Build conda package'
+      - name: "Build conda package"
         run: |
           conda-build recipes/
-      - name: 'Run tests'
+      - name: "Run tests"
         run: |
           pip install --no-deps .
           python -m pytest tests
@@ -46,18 +46,18 @@ jobs:
   Neo4jefmtool:
     runs-on: ubuntu-latest
     steps:
-      - name: 'Checkout'
-        uses: actions/checkout@v4
-      - name: 'Set up JDK 17'
-        uses: actions/setup-java@v4
+      - name: "Checkout"
+        uses: actions/checkout@v7
+      - name: "Set up JDK 17"
+        uses: actions/setup-java@v5
         with:
-          java-version: '17'
-          distribution: 'temurin'
-      - name: 'Set up Maven'
-        uses: stCarolas/setup-maven@v4.5
+          java-version: "17"
+          distribution: "temurin"
+      - name: "Set up Maven"
+        uses: stCarolas/setup-maven@v5
         with:
           maven-version: 3.9.4
-      - name: 'Build with maven'
+      - name: "Build with maven"
         run: |
           mvn install:install-file -Dfile=neo4jefmtool/lib/metabolic-efm-all.jar -DgroupId=ch.javasoft -DartifactId=metabolic-efm -Dversion=4.7.1 -Dpackaging=jar
           mvn clean package -f neo4jefmtool/pom.xml

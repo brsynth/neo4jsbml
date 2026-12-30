@@ -2,6 +2,8 @@ package brsynth;
 
 import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
+import java.util.HashMap;
+import java.util.Map;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -75,15 +77,15 @@ public class EnumeratePathwayTests {
             
             session.run(" MATCH (r:Reaction {id: 'r1'}), (s:Species {id: 'A'}) CREATE (r)-[:HAS_PRODUCT]->(s)");
             session.run(" MATCH (r:Reaction {id: 'r2'}), (s:Species {id: 'B'}) CREATE (r)-[:HAS_PRODUCT]->(s)");
-            session.run(" MATCH (r:Reaction {id: 'r3'}), (s:Species {id: 'P'}) CREATE (r)-[:HAS_SUBSTRATE]->(s)");
-            session.run(" MATCH (r:Reaction {id: 'r4'}), (s:Species {id: 'E'}) CREATE (r)-[:HAS_SUBSTRATE]->(s)");
-            session.run(" MATCH (r:Reaction {id: 'r5'}), (s1:Species {id: 'A'}), (s2:Species {id: 'B'}) CREATE (r)-[:HAS_SUBSTRATE]->(s1),(r)-[:HAS_PRODUCT]->(s2)");
-            session.run(" MATCH (r:Reaction {id: 'r6'}), (s1:Species {id: 'A'}), (s2:Species {id: 'C'}) CREATE (r)-[:HAS_SUBSTRATE]->(s1),(r)-[:HAS_PRODUCT]->(s2)");
-            session.run(" MATCH (r:Reaction {id: 'r7'}), (s1:Species {id: 'A'}), (s2:Species {id: 'D'}) CREATE (r)-[:HAS_SUBSTRATE]->(s1),(r)-[:HAS_PRODUCT]->(s2)");
-            session.run(" MATCH (r:Reaction {id: 'r8'}), (s1:Species {id: 'B'}), (s2:Species {id: 'C'}) CREATE (r)-[:HAS_SUBSTRATE]->(s1),(r)-[:HAS_PRODUCT]->(s2)");           
-            session.run(" MATCH (r:Reaction {id: 'r9'}), (s1:Species {id: 'B'}), (s2:Species {id: 'P'}) CREATE (r)-[:HAS_SUBSTRATE]->(s1),(r)-[:HAS_PRODUCT]->(s2)");
-            session.run(" MATCH (r:Reaction {id: 'r10'}),(s1:Species {id: 'C'}), (s2:Species {id: 'E'}) CREATE (r)-[:HAS_SUBSTRATE]->(s1),(r)-[:HAS_PRODUCT]->(s2)");
-            session.run(" MATCH (r:Reaction {id: 'r10'}),(s1:Species {id: 'D'}), (s2:Species {id: 'P'}) CREATE (r)-[:HAS_SUBSTRATE]->(s1),(r)-[:HAS_PRODUCT]->(s2)");
+            session.run(" MATCH (r:Reaction {id: 'r3'}), (s:Species {id: 'P'}) CREATE (r)-[:HAS_REACTANT]->(s)");
+            session.run(" MATCH (r:Reaction {id: 'r4'}), (s:Species {id: 'E'}) CREATE (r)-[:HAS_REACTANT]->(s)");
+            session.run(" MATCH (r:Reaction {id: 'r5'}), (s1:Species {id: 'A'}), (s2:Species {id: 'B'}) CREATE (r)-[:HAS_REACTANT]->(s1),(r)-[:HAS_PRODUCT]->(s2)");
+            session.run(" MATCH (r:Reaction {id: 'r6'}), (s1:Species {id: 'A'}), (s2:Species {id: 'C'}) CREATE (r)-[:HAS_REACTANT]->(s1),(r)-[:HAS_PRODUCT]->(s2)");
+            session.run(" MATCH (r:Reaction {id: 'r7'}), (s1:Species {id: 'A'}), (s2:Species {id: 'D'}) CREATE (r)-[:HAS_REACTANT]->(s1),(r)-[:HAS_PRODUCT]->(s2)");
+            session.run(" MATCH (r:Reaction {id: 'r8'}), (s1:Species {id: 'B'}), (s2:Species {id: 'C'}) CREATE (r)-[:HAS_REACTANT]->(s1),(r)-[:HAS_PRODUCT]->(s2)");           
+            session.run(" MATCH (r:Reaction {id: 'r9'}), (s1:Species {id: 'B'}), (s2:Species {id: 'P'}) CREATE (r)-[:HAS_REACTANT]->(s1),(r)-[:HAS_PRODUCT]->(s2)");
+            session.run(" MATCH (r:Reaction {id: 'r10'}),(s1:Species {id: 'C'}), (s2:Species {id: 'E'}) CREATE (r)-[:HAS_REACTANT]->(s1),(r)-[:HAS_PRODUCT]->(s2)");
+            session.run(" MATCH (r:Reaction {id: 'r10'}),(s1:Species {id: 'D'}), (s2:Species {id: 'P'}) CREATE (r)-[:HAS_REACTANT]->(s1),(r)-[:HAS_PRODUCT]->(s2)");
 
             // Test insertion data
             int nodes;
@@ -93,12 +95,25 @@ public class EnumeratePathwayTests {
             assertThat(nodes).isEqualTo(10);
 
             // Test Pathway
-            session.run("CALL brsynth.enumeratePathway(['A', 'P'], 'AtoP')");
-            //List<Long> pathways;
-            //pathways = session.run("MATCH (s:Species {id: 'A'}) RETURN s.AtoP AS val").single().get("val").asList(Value::asLong);
-            //assertThat(pathways).containsExactly(1L, 2L, 3L, 4L, 5L);
-            //Record record = session.run("MATCH (s:Species) RETURN keys(s) LIMIT 1").single();
-            //System.out.println(record);
+            long count = session.run("CALL brsynth.enumeratePathway(['A', 'P'], 'AtoP')")
+                    .single().get("pathways").asLong();
+            assertThat(count).isEqualTo(5L);
+            // Number of pathways by node, their numbering depends on efmtool
+            Map<String, Integer> pathways = new HashMap<>();
+            session.run("MATCH (n) WHERE n.AtoP IS NOT NULL RETURN n.id AS id, size(n.AtoP) AS val")
+                    .forEachRemaining(r -> pathways.put(r.get("id").asString(), r.get("val").asInt()));
+            assertThat(pathways).isEqualTo(Map.ofEntries(
+                    Map.entry("A", 5), Map.entry("B", 4), Map.entry("C", 4),
+                    Map.entry("D", 3), Map.entry("E", 3), Map.entry("P", 5),
+                    Map.entry("r1", 5), Map.entry("r2", 1), Map.entry("r3", 5),
+                    Map.entry("r4", 3), Map.entry("r5", 2), Map.entry("r6", 2),
+                    Map.entry("r7", 3), Map.entry("r8", 3), Map.entry("r9", 2),
+                    Map.entry("r10", 3)));
+
+            // Counters must not be cumulated between calls
+            count = session.run("CALL brsynth.enumeratePathway(['A', 'P'], 'AtoP2')")
+                    .single().get("pathways").asLong();
+            assertThat(count).isEqualTo(5L);
 
             /* 
             ╞══════════════════════════════════════════════════════════════════════╡            

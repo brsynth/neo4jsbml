@@ -1,8 +1,8 @@
 package brsynth;
 
-import apoc.result.ProgressInfo;
+import apoc.result.ExportProgressInfo;
 
-public class ProgressInfoPathway extends ProgressInfo {
+public class ProgressInfoPathway extends ExportProgressInfo {
     public static final ProgressInfoPathway EMPTY = new ProgressInfoPathway(null, null, null);
     public long pathways;
 

@@ -60,3 +60,13 @@ class TestConnect:
         assert con_c.user == "neo4j"
         assert con_c.database == "Instance01"
         assert con_c.password == "thepassword"
+
+    def test_default_protocol(self):
+        singleton.Singleton.clean()
+        try:
+            con = connect.Connect()
+            assert con.protocol == "neo4j"
+            assert con.protocol in connect.Connect.PROTOCOLS
+            assert con.uri == "neo4j://localhost"
+        finally:
+            singleton.Singleton.clean()
